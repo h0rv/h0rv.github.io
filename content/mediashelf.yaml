@@ -2,6 +2,12 @@
 # kind: book | film | article | video | podcast | paper | post
 # Fields: date, kind, title, url; optional: by, note, quote
 
+- date: 2026-11-30
+  kind: video
+  title: "Dependency Cultures - Richard Feldman | SSW 2026"
+  by: "Software Should Work"
+  url: https://www.youtube.com/watch?v=E82ly38YEEQ
+
 - date: 2026-11-23
   kind: video
   title: "How One Programmer's Pet Project Changed the Way We Think About Software"

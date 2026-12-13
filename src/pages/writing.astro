@@ -6,7 +6,7 @@ import { getPosts } from "../lib/content";
 const years = Map.groupBy(await getPosts(), (p) => p.data.date.getUTCFullYear());
 ---
 
-<Base title="Writing">
+<Base title="Writing" description="Essays and notes by Robby Horvath on software design, artificial intelligence and digital minimalism.">
   {[...years].map(([year, posts]) => (
     <section class="group">
       <h2 class="group-head">{year}</h2>

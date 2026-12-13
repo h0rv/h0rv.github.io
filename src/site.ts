@@ -1,9 +1,19 @@
 export const SITE = {
-  logo: "Horv",
+  logo: "h0rv",
   title: "Robby Horvath",
   url: "https://horv.co",
   goatcounter: "https://h0rv.goatcounter.com",
 };
+
+export const SELECTED_PROJECTS = [
+  "isophilly",
+  "oldphilly",
+  "sprts",
+  "bourdain-archive",
+  "d2-squared",
+  "instructor-go",
+  "opennoise",
+];
 
 export const NAV = [
   { label: "Home", href: "/" },

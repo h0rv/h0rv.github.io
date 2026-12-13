@@ -1,63 +1,67 @@
 ---
-import fontsCss from "../styles/fonts.css?raw";
-import tokensCss from "../styles/tokens.css?raw";
 import "../styles/tokens.css";
 import "../styles/fonts.css";
 import "../styles/site.css";
-import { getRolls } from "../lib/photos";
+import { coverFor, getRolls } from "../lib/photos";
 import { NAV, SITE } from "../site";
 
 interface Props {
   title?: string;
   description?: string;
+  article?: boolean;
+  noindex?: boolean;
   /** long-form page: uses the reading colors */
   reading?: boolean;
 }
 
 const { title, description = SITE.title, reading = false } = Astro.props;
-const pageTitle = title ? `${title} · ${SITE.logo}` : SITE.logo;
+const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
 const here = Astro.url.pathname.replace(/\.html$/, "").replace(/(.)\/$/, "$1");
 const isCurrent = (href: string) => here === href.replace(/(.)\/$/, "$1");
 // Hide Photos until a roll is published.
-const hasPhotos = (await getRolls()).length > 0;
-const nav = NAV.filter((n) => n.href !== "/photos" || hasPhotos);
-// Preload the regular weight of each font in use (logo, headings, body, mono) so pages
-// paint in the right fonts instead of flashing a fallback.
-const rules = [...fontsCss.matchAll(/@font-face\s*{([^}]*)}/g)].map((m) => m[1]);
-const preloads = [
-  ...new Set(
-    [...tokensCss.matchAll(/--[a-z-]*font:\s*["']?([^"',;]+)/g)]
-      .map(([, family]) => rules.filter((r) => r.includes(`"${family}"`)))
-      .map((faces) => (faces.find((r) => /font-weight:\s*400/.test(r)) ?? faces[0])?.match(/url\(([^)]+)\)/)?.[1])
-      .filter(Boolean),
-  ),
-];
+const hasPhotos = (await getRolls()).some((roll) => coverFor(roll));
+const homepage = here === "/";
+const nav = NAV.filter((n) => n.href !== "/" && (n.href !== "/photos" || hasPhotos));
+const preloads = ["/fonts/instrument-sans-700.woff2", "/fonts/instrument-sans-400.woff2"];
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ""), SITE.url);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <meta name="description" content={description}>
-    <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)}>
-    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml">
-    {preloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={Astro.props.article ? "article" : "website"} />
+    {Astro.props.noindex && <meta name="robots" content="noindex" />}
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    {preloads.map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
   </head>
   <body class:list={{ reading }}>
-    <div class="site">
-      <header class="logo-col" data-dm="logo pad:--gutter">
-        <a class="logo" href="/" aria-label={`${SITE.title}, home`}>{SITE.logo}</a>
-      </header>
+    <div class:list={["site", { homepage }]}>
+      {!homepage && (
+        <header class="logo-col" data-dm="pad:--gutter">
+          <a class="logo" data-dm="logo" href="/" aria-label={`${SITE.title}, home`}>
+            {new URL(SITE.url).hostname}
+          </a>
+          <nav class="nav" aria-label="Main" data-dm="rowpad:--row-pad">
+            {nav.map((n) => (
+              <a href={n.href} aria-current={isCurrent(n.href) ? "page" : undefined}>
+                {n.label}
+              </a>
+            ))}
+          </nav>
+        </header>
+      )}
       <div class="main-col">
-        <nav class="nav" aria-label="Main" data-dm="rowpad:--row-pad">
-          {nav.map((n) => (
-            <a href={n.href} aria-current={isCurrent(n.href) ? "page" : undefined}>
-              {n.label}
-            </a>
-          ))}
-        </nav>
         <main>
           <slot />
         </main>

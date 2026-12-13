@@ -6,9 +6,9 @@ const resume = await getEntry("resume", "resume");
 const { Content } = await render(resume!);
 ---
 
-<Base title="Resume" reading>
+<Base title="Resume" description="Robby Horvath’s experience in software engineering, AI and platform infrastructure. Includes a downloadable PDF." reading>
   <div class="prose resume" data-dm="pad:--gutter width:--measure">
-    <a class="pdf mono" href="/resume/resume.pdf">PDF ↓</a>
+    <a class="pdf mono" href="/resume/resume.pdf">Download PDF</a>
     <Content />
   </div>
 </Base>

@@ -1,6 +1,7 @@
 ---
 title: "Hacking my Kobo Clara HD in 2024"
 date: 2024-03-31
+description: Notes on installing KOReader and customizing a Kobo Clara HD, with details I missed in the original tutorial.
 ---
 
 This post is an extension of the great tutorial ["Hacking my Kobo Clara HD"](https://anarc.at/hardware/tablet/kobo-clara-hd), with the some extra details and clarifications from my experience.

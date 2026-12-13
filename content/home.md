@@ -1,7 +1,7 @@
 ---
 title: Home
-description: h0rv
+description: Writing and software by Robby Horvath in Philadelphia.
 tags: blog, personal, digital minimalism, software engineer, tech, life
 ---
 
-Hi, I'm Robby, a [grug-brained](https://grugbrain.dev/) software engineer and digital minimalist in Philly. I'm passionate about open source, dev tooling, infrastructure, and AI.
+I'm a Senior AI and Platform Engineer at [Anatomy](https://anatomy.com/).

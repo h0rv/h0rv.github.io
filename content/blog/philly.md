@@ -1,6 +1,7 @@
 ---
 title: "`philly` CLI and Python Library"
 date: 2026-02-01
+description: How to explore Philadelphia’s public datasets with the philly command line tool and Python library.
 ---
 
 The `philly` CLI and Python library is a toolkit for exploring and working with [OpenDataPhilly](https://opendataphilly.org/) datasets and data.

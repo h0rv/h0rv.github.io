@@ -1,16 +1,86 @@
 ---
+import ProjectCover from "../components/ProjectCover.astro";
 import ProjectRows from "../components/ProjectRows.astro";
 import Base from "../layouts/Base.astro";
 import { getList } from "../lib/content";
+import { SELECTED_PROJECTS } from "../site";
 
-const categories = Map.groupBy(await getList("projects"), (project) => project.data.category);
+const projects = await getList("projects");
+const featured = SELECTED_PROJECTS.flatMap((name) => projects.filter(({ data }) => data.name === name && data.preview));
+const textPicks = projects.filter(({ data }) => !data.preview && SELECTED_PROJECTS.includes(data.name));
+const others = projects.filter(({ data }) => !SELECTED_PROJECTS.includes(data.name));
 ---
 
-<Base title="Projects">
-  {[...categories].map(([category, projects]) => (
-    <section>
-      <h2 class="section-head">{category}</h2>
-      <ProjectRows projects={projects} />
+<Base title="Projects" description="Software by Robby Horvath, including IsoPhilly, OldPhilly, D2 Squared and open source developer tools.">
+  {(featured.length > 0 || textPicks.length > 0) && (
+    <section aria-label="Projects">
+      <ul class="gallery">
+        {featured.map(({ data: p }) => (
+          <li>
+            <a class="project" href={p.site ?? p.docs ?? p.repo}>
+              <ProjectCover name={p.name} />
+              <strong>{p.name}</strong>
+              {p.description}
+            </a>
+            <div class="mono">
+              {p.year} · <a href={p.repo}>Source</a>
+              {p.docs && (
+                <>
+                  {" "}
+                  · <a href={p.docs}>Docs</a>
+                </>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {textPicks.length > 0 && <ProjectRows projects={textPicks} />}
     </section>
-  ))}
+  )}
+  <section class="section">
+    <h2 class="section-head">More tools and libraries</h2>
+    <ProjectRows projects={others} />
+  </section>
 </Base>
+<style>
+  .gallery {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 20px;
+    margin: 0;
+    padding: var(--gutter) 0;
+  }
+  @container main (max-width: 860px) {
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container main (max-width: 570px) {
+    .gallery {
+      grid-template-columns: 1fr;
+    }
+  }
+  .project {
+    display: block;
+    line-height: 1.32;
+  }
+  .project:hover {
+    background: none;
+    color: inherit;
+  }
+  .project:hover strong {
+    text-decoration: underline;
+  }
+  strong {
+    display: block;
+    font-size: 1.55rem;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    margin: 10px 0 4px;
+  }
+  .mono {
+    margin-top: 10px;
+    font-size: 0.78rem;
+  }
+</style>

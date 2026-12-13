@@ -12,7 +12,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<Base title={plainTitle(post.data.title)} reading>
+<Base title={plainTitle(post.data.title)} description={post.data.description} article reading>
   <article>
     <header class="post-head" data-dm="pad:--gutter">
       <h1 set:html={inlineTitle(post.data.title)} />

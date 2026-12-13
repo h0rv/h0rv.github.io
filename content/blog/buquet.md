@@ -1,6 +1,7 @@
 ---
 title: "`buquet`: Bucket Queue and Workflow Orchestrator"
 date: 2026-02-02
+description: How buquet uses S3 object storage to run durable queues and workflows in Rust and Python.
 ---
 
 `buquet` is a Rust and Python library for building durable queues and workflows with the only infrastructure dependency of S3-compatible object storage.

@@ -1,6 +1,7 @@
 ---
 title: "Wireheads are Coming"
 date: 2023-06-06
+description: Why the Apple Vision Pro announcement left me excited about spatial computing and uneasy about its future.
 ---
 
 ![Wireheads are Coming](/static/wireheads-are-coming.jpg)

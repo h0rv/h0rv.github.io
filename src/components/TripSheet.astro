@@ -1,0 +1,357 @@
+---
+import { getImage, Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { chaptersFor, dateRange, photosFor, photoWidths, rollDate, spreadsFor } from "../lib/photos";
+import { SITE } from "../site";
+import "../styles/fonts.css";
+import "../styles/tokens.css";
+
+interface Props {
+  roll: CollectionEntry<"rolls">;
+}
+const { roll } = Astro.props;
+const chapters = chaptersFor(roll, photosFor(roll));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {roll.data.draft && <meta name="robots" content="noindex" />}
+    <title>{roll.data.title} / {SITE.title}</title>
+    <link rel="canonical" href={new URL(Astro.url.pathname, SITE.url)} />
+  </head>
+  <body id="top" class="trip">
+    <header>
+      <a href="/">{new URL(SITE.url).hostname}</a>
+      <a href="/photos">Photographs</a>
+    </header>
+    <div class="heading">
+      <h1>{roll.data.title}</h1>
+      <span>{rollDate(roll)}</span>
+    </div>
+    <slot />
+    <main>
+      {chapters.map((chapter) => (
+        <section id={chapter.id}>
+          <div class="bar">
+            <h2>{chapter.title}</h2>
+            {chapter.date && <span>{dateRange(chapter.date, chapter.endDate)}</span>}
+          </div>
+          {spreadsFor(chapter.photos, roll.data.large).map(({ group, focus, start }) => (
+            <div
+              class:list={[
+                "spread",
+                group.length === 3 ? "trio" : group.length === 2 ? "pair" : "single",
+                focus === 0 ? "first" : focus === group.length - 1 ? "last" : "middle",
+                { portrait: group.some((p) => p.src.height > p.src.width) },
+              ]}
+            >
+              {group.map(async (photo, i) => {
+                const widths = photoWidths(photo);
+                const full = await getImage({ src: photo.src, width: widths.at(-1), format: "webp", quality: 90 });
+                const label = photo.caption ?? `${chapter.title}, photograph ${start + i + 1}`;
+                return (
+                  <figure class:list={{ lead: focus === i }}>
+                    <a class="frame" href={full.src} data-place={chapter.title} aria-label={`Open ${label}`}>
+                      <Image
+                        src={photo.src}
+                        alt={label}
+                        widths={widths}
+                        format="webp"
+                        quality={90}
+                        sizes={
+                          focus === i
+                            ? "(max-width: 650px) 92vw, (min-width: 1500px) 800px, 56vw"
+                            : "(max-width: 650px) 45vw, (min-width: 1500px) 440px, 32vw"
+                        }
+                        loading={chapter.offset + start + i < 3 ? "eager" : "lazy"}
+                      />
+                    </a>
+                    {photo.caption && <figcaption>{photo.caption}</figcaption>}
+                  </figure>
+                );
+              })}
+            </div>
+          ))}
+        </section>
+      ))}
+    </main>
+    <footer>
+      <a href="#top">Back to top</a>
+      <a href="/">{SITE.title}</a>
+    </footer>
+    <dialog aria-label="Photo viewer">
+      <button class="dismiss" aria-label="Close photograph" autofocus>
+        <img class="large" alt="" />
+      </button>
+      <div class="controls">
+        <button id="prev">Previous</button>
+        <output aria-live="polite"></output>
+        <a class="full">Full size</a>
+        <button id="next">Next</button>
+      </div>
+    </dialog>
+    <script>
+      const frames = [...document.querySelectorAll<HTMLAnchorElement>(".frame")];
+      const dialog = document.querySelector("dialog")!;
+      const photo = dialog.querySelector("img")!;
+      const output = dialog.querySelector("output")!;
+      const full = dialog.querySelector("a")!;
+      let current = 0;
+      function show(index: number) {
+        current = (index + frames.length) % frames.length;
+        const frame = frames[current];
+        const thumb = frame.querySelector("img")!;
+        // Show the loaded thumbnail immediately, then replace it with the full print.
+        photo.src = thumb.currentSrc || thumb.src;
+        photo.alt = thumb.alt;
+        full.href = frame.href;
+        output.value = frame.dataset.place ?? "";
+        const large = new Image();
+        large.onload = () => {
+          if (frame === frames[current]) photo.src = large.src;
+        };
+        large.src = frame.href;
+      }
+      frames.forEach((frame, index) =>
+        frame.addEventListener("click", (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          show(index);
+          dialog.showModal();
+        }),
+      );
+      dialog.querySelector("#prev")!.addEventListener("click", () => show(current - 1));
+      dialog.querySelector("#next")!.addEventListener("click", () => show(current + 1));
+      dialog.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") show(current + 1);
+        if (event.key === "ArrowLeft") show(current - 1);
+      });
+      dialog.addEventListener("click", (event) => {
+        if (event.target instanceof Element && !event.target.closest(".controls")) dialog.close();
+      });
+    </script>
+  </body>
+</html>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  .trip {
+    margin: auto;
+    max-width: 1500px;
+    padding: 0 clamp(16px, 6vw, 100px) 36px;
+    background: var(--bg);
+    color: var(--fg);
+    font: clamp(0.9rem, 1.15vw, 1.1rem)/1.45 var(--body-font);
+  }
+  a,
+  button {
+    font: inherit;
+    color: inherit;
+    text-decoration: none;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  a:hover,
+  button:hover {
+    color: inherit;
+    background: transparent;
+    text-decoration: underline;
+  }
+  header,
+  footer,
+  .heading,
+  .bar,
+  .controls {
+    display: flex;
+    gap: 12px 22px;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  header,
+  footer {
+    padding-block: 24px;
+  }
+  .heading {
+    padding-block: clamp(20px, 4vw, 60px);
+    align-items: end;
+  }
+  h1,
+  h2 {
+    font: 700 clamp(3rem, 11vw, 10rem)/0.94 var(--body-font);
+    letter-spacing: -0.07em;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    color: var(--accent);
+    margin-left: -0.04em;
+  }
+  h2 {
+    font-size: clamp(2rem, 3.6vw, 4rem);
+    letter-spacing: -0.05em;
+  }
+  section + section,
+  footer {
+    margin-top: clamp(44px, 6vw, 92px);
+  }
+  .bar {
+    padding: 0 0 24px;
+  }
+  .spread {
+    display: grid;
+    gap: clamp(12px, 1.6vw, 26px);
+    align-items: center;
+    grid-template-columns: 2fr 1fr;
+  }
+  .spread + .spread {
+    margin-top: clamp(36px, 5vw, 80px);
+  }
+  .last {
+    grid-template-columns: 1fr 2fr;
+  }
+  .trio.first .lead {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .trio.last .lead {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .middle {
+    grid-template-columns: 1fr 2fr 1fr;
+  }
+  .middle figure:first-child {
+    align-self: start;
+  }
+  .middle figure:last-child {
+    align-self: end;
+  }
+  .pair {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 6%;
+  }
+  .pair.last {
+    grid-template-columns: 1fr 1.5fr;
+  }
+  .pair .lead {
+    align-self: start;
+  }
+  .single {
+    display: block;
+    width: 70%;
+    margin-inline: auto;
+  }
+  figure {
+    min-width: 0;
+    margin: 0;
+  }
+  .frame {
+    display: block;
+    cursor: zoom-in;
+  }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 78svh;
+    object-fit: contain;
+  }
+  .portrait img {
+    max-height: 36vw;
+  }
+  .trio.portrait figure:not(.lead) img {
+    max-height: 18vw;
+  }
+  figcaption {
+    margin-top: 6px;
+    font-size: 0.8rem;
+  }
+  dialog {
+    max-width: 94vw;
+    max-height: 96dvh;
+    padding: 0;
+    background: none;
+    color: #fff;
+    border: 0;
+  }
+  dialog::backdrop {
+    background: rgb(9 14 10 / 90%);
+  }
+  button {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    padding: 12px 0;
+  }
+  .dismiss {
+    display: block;
+    cursor: zoom-out;
+    padding: 0;
+  }
+  .large {
+    display: block;
+    width: 90vw;
+    height: 79dvh;
+    object-fit: contain;
+  }
+  .controls {
+    align-items: center;
+    font-size: 0.9rem;
+    gap: 8px;
+  }
+  .controls output {
+    margin-right: auto;
+  }
+  .controls :focus-visible,
+  .dismiss:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -2px;
+  }
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+  @media (max-width: 650px) {
+    .heading {
+      display: grid;
+    }
+    .bar {
+      padding-bottom: 18px;
+    }
+    .spread {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .spread.trio .lead,
+    .spread.pair .lead {
+      grid-area: auto / 1 / auto / -1;
+    }
+    .trio.middle figure:first-child {
+      grid-column: 1/-1;
+      width: 72%;
+    }
+    .trio.middle figure:last-child {
+      grid-column: 1/-1;
+      width: 72%;
+      justify-self: end;
+    }
+    .pair figure:not(.lead) {
+      grid-column: 1/-1;
+      width: 72%;
+    }
+    .pair.first figure:not(.lead) {
+      justify-self: end;
+    }
+    .spread.portrait figure img {
+      max-height: 65svh;
+    }
+    .controls {
+      font-size: 0.78rem;
+    }
+    .controls output {
+      display: none;
+    }
+  }
+</style>

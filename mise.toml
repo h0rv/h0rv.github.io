@@ -9,7 +9,7 @@ lockfile = true
 run = "npm ci"
 
 [tasks.dev]
-description = "Run locally; press D for design mode"
+description = "Run locally; set DESIGN_MODE=1 for local design tools"
 run = "npx astro dev"
 
 [tasks.build]
@@ -29,6 +29,10 @@ run = "biome ci ."
 [tasks.fonts]
 description = "Download the font lab for design mode (dev only)"
 run = "node src/dev/fetch-fonts.mjs"
+
+[tasks.import-photos]
+description = "Import a folder into a roll without modifying originals: import-photos <roll> <folder>"
+run = "node src/dev/photos.mjs --import"
 
 [tasks.photos]
 description = "Shrink new photos and strip metadata (GPS) before committing"

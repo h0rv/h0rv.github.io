@@ -24,10 +24,7 @@ const years = [...Map.groupBy(entries, (e) => e.data.date.getUTCFullYear())].map
 );
 ---
 
-<Base title="Mediashelf" reading>
-  <div class="prose" data-dm="pad:--gutter width:--measure">
-    <p>What I am reading, listening to, and watching.</p>
-  </div>
+<Base title="Mediashelf" description="Books, essays, talks and podcasts collected by Robby Horvath, organized by month." reading>
   {years.map(([year, months]) => (
     <section class="group">
       <h2 class="group-head">{year}</h2>

@@ -15,6 +15,7 @@
 }
 
 html {
+  scrollbar-gutter: stable;
   font-size: var(--text-size);
   background: var(--bg);
   color: var(--fg);
@@ -38,26 +39,67 @@ body {
 
 a {
   color: inherit;
-  text-decoration-thickness: var(--rule);
-  text-underline-offset: 0.15em;
+  text-decoration: none;
+  text-underline-offset: 0.16em;
+}
+a:hover,
+.prose a,
+.intro p a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 a:hover {
-  background: var(--fg);
-  color: var(--bg);
-  text-decoration: none;
+  color: var(--accent);
 }
 :focus-visible {
   outline: var(--rule) solid var(--fg);
   outline-offset: 2px;
 }
 
-.mono {
-  font-family: var(--mono-font);
+.mono,
+.meta,
+.aside {
+  font-family: var(--body-font);
   font-size: var(--small-size);
-  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---------- frame: logo column + content column ---------- */
+/* ---------- Forest proof sheet ---------- */
+.site {
+  --pad: clamp(20px, 6.5vw, 110px);
+  --fine: 1px solid color-mix(in srgb, var(--fg) 32%, transparent);
+  --columns: 1.12fr 1fr;
+  min-height: 100dvh;
+  max-width: 1550px;
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.logo-col {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 24px 0;
+  border-bottom: var(--rule) solid;
+}
+.homepage .logo-col {
+  display: grid;
+  gap: 5vw;
+  grid-template-columns: var(--columns);
+  padding-block: clamp(36px, 4.8vw, 80px);
+}
+@media (max-width: 810px) {
+  body {
+    --gutter: 18px;
+    --section-gap: 46px;
+  }
+  .homepage .logo-col {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-block: 32px;
+  }
+}
 
 .main-col {
   container: main / inline-size;
@@ -65,75 +107,34 @@ a:hover {
   --indent: clamp(12px, 3cqi, var(--gutter)); /* one level of nesting */
   --text-max: 100%;
 }
-.site {
-  min-height: 100dvh;
-}
-
-.logo-col {
-  --logo-size: calc((100vw - 2 * var(--gutter)) / var(--logo-ratio) * var(--logo-scale));
-  padding: var(--gutter);
-  border-bottom: var(--rule) solid var(--fg);
-}
-
 .logo {
   display: block;
-  inline-size: max-content; /* logical: follows the text direction, so the vertical logo stays inside its column */
-  font-family: var(--logo-font);
-  font-size: var(--logo-size);
-  font-weight: var(--logo-weight);
-  line-height: 1;
+  width: fit-content;
+  margin-left: -0.055em;
+  align-self: var(--logo-align);
+  color: var(--accent);
+  font: var(--logo-weight) calc(clamp(42px, 5vw, 86px) * var(--logo-scale)) / 0.86 var(--logo-font);
   letter-spacing: var(--logo-tracking);
-  text-transform: uppercase;
-  text-decoration: none;
   white-space: nowrap;
-  /* trim the line box to the capitals so the logo sits flush in its column */
-  text-box: trim-both cap alphabetic;
 }
-/* Blocks that are links handle their own hover. */
-:is(.logo, .link-row a, .rolls a, .photos a):hover {
-  background: none;
+.homepage .logo {
+  font-size: calc(min(10.5vw, 155px, var(--logo-max) / var(--logo-ratio)) * var(--logo-scale));
+}
+.link-row a:hover {
   color: inherit;
 }
 
-@media (min-width: 900px) {
-  .site {
-    display: flex;
-    align-items: flex-start;
-  }
-
-  .logo-col {
-    --logo-size: min(
-      calc((100dvh - 2 * var(--gutter)) / var(--logo-ratio) * var(--logo-scale)),
-      calc(var(--logo-max) / var(--logo-cap))
-    );
-    position: sticky;
-    top: 0;
-    flex: none;
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    justify-content: var(--logo-align);
-    border-bottom: 0;
-    border-right: var(--rule) solid var(--fg);
-    /* the rotated logo's line box reaches past the column; keep its link (and clicks) inside */
-    overflow: clip;
-  }
-
-  .logo {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-  }
-
-  /* Lines run the full width; their contents stop at --content-width, leaving the right side clear. */
-  .main-col {
-    flex: 1;
-    min-width: 0;
-    --pad-end: max(var(--gutter), calc(100cqi - var(--content-width) + var(--gutter)));
-    --text-max: var(--content-width);
-  }
+.site:not(.homepage) {
+  padding-bottom: var(--section-gap);
 }
-
-/* Reading pages (posts, mediashelf, resume) can use their own colors; the logo column keeps --bg/--fg. */
+.main-col {
+  --text-max: var(--content-width);
+}
+.resume,
+article .prose {
+  margin-inline: auto;
+}
+/* Reading pages can use their own colors. */
 .reading .main-col {
   --bg: var(--read-bg);
   --fg: var(--read-fg);
@@ -145,34 +146,31 @@ a:hover {
 
 .nav {
   display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   flex-wrap: wrap;
-  border-bottom: var(--divider) solid var(--fg);
-  font-family: var(--mono-font);
-  font-size: var(--small-size);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.nav a {
-  /* padding shrinks with the content column so the boxed bar stays on one line */
-  padding: var(--row-pad) clamp(10px, 3cqi, var(--gutter));
-  border-right: var(--divider) solid var(--fg);
-  text-decoration: none;
+  gap: 12px clamp(18px, 3vw, 48px);
+  padding: 18px 0;
+  font-size: clamp(1rem, 1.16vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--accent);
 }
 .nav a[aria-current="page"] {
-  background: var(--fg);
-  color: var(--bg);
+  color: var(--fg);
 }
-
-/* When the content column is too narrow for the boxed bar: a plain row of words. */
-@container main (max-width: 680px) {
-  .nav {
-    gap: calc(var(--row-pad) / 2) var(--gutter);
-    padding: var(--row-pad) var(--gutter);
+@media (max-width: 810px) {
+  .homepage .logo {
+    font-size: calc(clamp(4rem, 17vw, 6.5rem) * var(--logo-scale));
   }
-  .nav a {
-    padding: 0.15em 0.4em;
-    margin: 0 -0.4em;
-    border-right: 0;
+  .nav {
+    width: 100%;
+    gap: 6px;
+    padding: 0;
+    font-size: clamp(0.8125rem, 3.9vw, 1rem);
+  }
+  .logo-col {
+    padding: 22px 0;
   }
 }
 
@@ -184,14 +182,6 @@ a:hover {
 .section:first-child {
   margin-top: 0;
 }
-.intro .prose {
-  padding-bottom: 0;
-}
-.quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--gutter);
-}
 
 .section-head {
   display: flex;
@@ -201,14 +191,11 @@ a:hover {
   padding: var(--row-pad) var(--gutter);
   padding-inline-end: var(--pad-end);
   border-bottom: var(--divider) solid var(--fg);
-  font-family: var(--mono-font);
+  font-family: var(--body-font);
   font-size: var(--small-size);
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-}
-.section-head a {
-  text-decoration: none;
 }
 
 .rows {
@@ -218,11 +205,6 @@ a:hover {
 }
 .rows li {
   border-bottom: var(--divider) solid var(--fg);
-}
-.meta,
-.aside {
-  font-family: var(--mono-font);
-  font-size: var(--small-size);
 }
 .aside,
 .desc {
@@ -241,9 +223,6 @@ a:hover {
   gap: var(--gutter);
   align-items: baseline;
   padding: var(--row-pad) var(--pad-end) var(--row-pad) calc(var(--gutter) + var(--level, 0) * var(--indent));
-}
-.link-row a {
-  text-decoration: none;
 }
 .link-row .main::after {
   content: "";
@@ -280,9 +259,6 @@ a:hover {
   overflow-wrap: anywhere;
 }
 @media (max-width: 600px) {
-  .reading {
-    --gutter: 24px;
-  }
   .rows .link-row {
     grid-template-columns: var(--date-col) 1fr;
     row-gap: 0;
@@ -328,6 +304,7 @@ h3.group-head {
   padding: var(--gutter);
   max-width: min(var(--text-max), calc(var(--measure) + 2 * var(--gutter)));
   text-align: left;
+  overflow-wrap: anywhere;
 }
 .prose > :first-child {
   margin-top: 0;
@@ -340,17 +317,37 @@ h3.group-head {
 .prose table {
   margin: 0 0 1em;
 }
+article .prose,
+.post-head {
+  --measure: 33em;
+  max-width: min(var(--text-max), calc(var(--measure) + 2 * var(--gutter)));
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.125rem, 1rem + 0.25vw, 1.25rem);
+  font-synthesis: style;
+}
 article .prose {
-  --measure: 65ch;
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  line-height: 1.65;
+  padding-top: 1.6em;
+}
+article .prose a {
+  text-decoration-thickness: 1px;
+}
+article .prose :is(h2, h3, h4) {
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+article .prose pre {
+  padding: 1em;
+  line-height: 1.5;
+  tab-size: 2;
+}
+article .prose pre code {
+  font-size: 0.9375rem;
 }
 article .prose > p {
   margin-bottom: 1.15em;
   text-wrap: pretty;
-}
-article .prose .slide-figure figcaption {
-  line-height: 1.4;
 }
 .prose h1,
 .prose h2,
@@ -396,14 +393,14 @@ article .prose .slide-figure figcaption {
 }
 .prose .slide-figure figcaption {
   margin-top: 0.5em;
-  font-size: 0.75rem;
+  font: 0.875rem / 1.45 var(--body-font);
   text-align: center;
-  opacity: 0.75;
+  opacity: 0.85;
 }
-@container main (min-width: 960px) {
+@container main (min-width: 76rem) {
   .prose .slide-figure {
     position: absolute;
-    left: calc(100% + 1em);
+    left: calc(100% - var(--gutter) + 2em);
     margin: 0;
   }
 }
@@ -445,32 +442,26 @@ article .prose .slide-figure figcaption {
   text-align: left;
 }
 
-/* ---------- post header ---------- */
-
 .post-head {
-  padding: var(--gutter);
-  padding-inline-end: var(--pad-end);
-  border-bottom: var(--divider) solid var(--fg);
+  margin: auto;
+  padding: max(2rem, var(--gutter)) var(--gutter) 0;
 }
 .post-head h1 {
-  margin: 0;
+  margin: 0 0 0.35em;
   font-family: var(--heading-font);
-  font-weight: var(--heading-weight);
-  max-width: 18ch;
-  font-size: min(var(--h1-size), 12vw);
-  overflow-wrap: break-word;
-  line-height: 0.95;
+  font-size: clamp(2rem, 5vw, var(--h1-size));
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
-/* code in titles takes the title's font, so names like `buquet` don't clash */
+
+/* Code in titles takes the title's font. */
 .post-head code,
 .rows code,
 .prose :is(h1, h2, h3, h4) code {
   font-family: inherit;
   font-size: inherit;
-}
-.post-head time {
-  display: block;
-  margin-top: var(--gutter);
 }
 
 /* ---------- resume ---------- */
@@ -490,7 +481,7 @@ article .prose .slide-figure figcaption {
   gap: 0 var(--gutter);
 }
 .resume h3 span:last-child {
-  font-family: var(--mono-font);
+  font-family: var(--body-font);
   font-size: var(--small-size);
   font-weight: 400;
 }
@@ -519,11 +510,9 @@ article .prose .slide-figure figcaption {
 .rolls a {
   display: grid;
   gap: calc(var(--row-pad) / 2);
-  text-decoration: none;
 }
 .rolls a:hover .roll-title {
   text-decoration: underline;
-  text-decoration-thickness: var(--rule);
 }
 .rolls img,
 .rolls .empty {

@@ -1,6 +1,7 @@
 ---
 title: "I Think I Finally Get Lisp"
 date: 2026-11-15
+description: How two talks by Rich Hickey changed my thinking about Lisp, coupling and keeping software simple.
 ---
 
 [![Lisp by Randall Munroe (xkcd #224): enlightenment and a universe hacked together with Perl.](/static/xkcd-lisp.jpg "Lisp by Randall Munroe (xkcd #224), CC BY-NC 2.5. We lost the documentation on quantum mechanics. You'll have to decode the regexes yourself.")](https://xkcd.com/224/)

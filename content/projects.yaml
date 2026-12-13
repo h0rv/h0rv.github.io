@@ -1,6 +1,7 @@
 # Projects in display order, grouped by category on the projects page.
 # `site` is a live app, `docs` is documentation, and `repo` is the source.
-# Years refer to when the projects started. Descriptions appear on hover.
+# Years refer to when projects started. Set preview to true for a screenshot
+# in src/assets/magazine/<name>.webp (5:3). Other projects stay in the text index.
 
 - name: cartty
   year: 2026
@@ -17,6 +18,7 @@
   description: Build PICO-8 cartridges with Lua, Fennel, Teal, TypeScript, and Luau.
 
 - name: d2-squared
+  preview: true
   year: 2026
   category: Sites and fun projects
   site: https://horv.co/d2-squared/
@@ -31,6 +33,7 @@
   description: View XLSX spreadsheets in the browser.
 
 - name: bourdain-archive
+  preview: true
   year: 2026
   category: Sites and fun projects
   site: https://horv.co/bourdain-archive/
@@ -38,6 +41,7 @@
   description: An archive of Anthony Bourdain's writing, television, films, and appearances.
 
 - name: isophilly
+  preview: true
   year: 2026
   category: Sites and fun projects
   site: https://isophilly.horv.co/
@@ -45,6 +49,7 @@
   description: A pixel-art map of Philadelphia.
 
 - name: oldphilly
+  preview: true
   year: 2026
   category: Sites and fun projects
   site: https://oldphilly.org
@@ -52,6 +57,7 @@
   description: Historical photographs from the Philadelphia City Archives, mapped by location.
 
 - name: opennoise
+  preview: true
   year: 2026
   category: Sites and fun projects
   site: https://opennoise.horv.co
@@ -59,6 +65,7 @@
   description: Explore music genres and artists using open data.
 
 - name: sprts
+  preview: true
   year: 2026
   category: Sites and fun projects
   site: https://sprts.horv.co

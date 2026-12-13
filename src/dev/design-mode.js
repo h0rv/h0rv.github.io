@@ -104,10 +104,10 @@ const CONTROLS = [
         type: "range",
         label: "Size",
         min: 0.1,
-        max: 1,
+        max: 2,
         step: 0.01,
         unit: "",
-        hint: "1 = the word fills the column height (desktop) or width (phone).",
+        hint: "1 = the default masthead size.",
       },
       {
         name: "--logo-max",
@@ -117,7 +117,7 @@ const CONTROLS = [
         max: 50,
         step: 1,
         unit: "vw",
-        hint: "Desktop only: caps how wide the logo column can get.",
+        hint: "Caps the wordmark width as a percentage of the viewport.",
       },
       {
         name: "--logo-tracking",
@@ -134,7 +134,7 @@ const CONTROLS = [
         type: "select",
         label: "Align",
         options: ["flex-end", "center", "flex-start"],
-        hint: "Only visible when the logo is shorter than the column.",
+        hint: "Vertical alignment within the masthead row.",
       },
       { type: "logo-info", label: "Now" },
     ],
@@ -451,12 +451,8 @@ function boot() {
       out.className = "info";
       inputs.set("logo-info", {
         sync: () => {
-          const desktop = innerWidth >= 900;
-          const g = num(cssValue("--gutter"));
-          const fill =
-            (((desktop ? innerHeight : innerWidth) - 2 * g) / num(value("--logo-ratio"))) * num(value("--logo-scale"));
-          const capped = desktop && px(value("--logo-max")) / num(value("--logo-cap")) < fill;
-          out.textContent = `${desktop ? "Desktop" : "Phone/tablet"}: ${capped ? "limited by Max width" : "limited by Size"} · word ${value("--logo-ratio")}em long, caps ${value("--logo-cap")}em tall (measured)`;
+          const width = logoEl()?.getBoundingClientRect().width ?? 0;
+          out.textContent = `Wordmark ${Math.round(width)}px wide · word ${value("--logo-ratio")}em long, caps ${value("--logo-cap")}em tall (measured)`;
         },
       });
       row.append(out);
@@ -808,14 +804,13 @@ function boot() {
   function startDrag(e, el, kind, token) {
     e.preventDefault();
     e.stopPropagation();
-    const desktop = matchMedia("(min-width: 900px)").matches;
     const r = el.getBoundingClientRect();
     const start = {
       x: e.clientX,
       y: e.clientY,
       v: token ? num(value(token)) : 0,
       scale: num(value("--logo-scale")),
-      size: desktop ? r.width : r.height,
+      size: r.width,
       chPx: kind === "width" ? px("1ch", el) : 1,
     };
     dragging = { el, kind, token };
@@ -829,8 +824,7 @@ function boot() {
       if (kind === "gap") set(token, `${Math.max(0, snap(start.v - dy))}px`);
       if (kind === "width") set(token, `${Math.max(10, Math.round(start.v + dx / start.chPx))}ch`);
       if (kind === "logo") {
-        const delta = desktop ? dx : dy;
-        set("--logo-scale", Math.max(0.05, (start.scale * (start.size + delta)) / start.size).toFixed(3));
+        set("--logo-scale", Math.max(0.05, (start.scale * (start.size + dx)) / start.size).toFixed(3));
       }
       drawHover();
     };
@@ -935,7 +929,6 @@ footer button:disabled { opacity: .4; cursor: default; }
 .handle.rowpad { left: 0; right: 0; bottom: -4px; height: 8px; cursor: ns-resize; }
 .handle.gap { left: 0; right: 0; height: 8px; cursor: ns-resize; }
 .handle.logo { top: 0; bottom: 0; right: -4px; width: 8px; cursor: ew-resize; }
-@media (max-width: 899px) { .handle.logo { top: auto; bottom: -4px; left: 0; right: 0; width: auto; height: 8px; cursor: ns-resize; } }
 .tag { position: absolute; left: 0; top: 0; transform: translateY(-100%); background: #0af; color: #000; font: 11px ui-monospace, Menlo, monospace; padding: 2px 6px; white-space: nowrap; }
 
 .frames { position: fixed; inset: 0; z-index: 2147483647; background: #e8e8e8; display: flex; flex-direction: column; }
@@ -946,6 +939,8 @@ figcaption { font-size: 11px; margin-bottom: 4px; }
 iframe { border: 0; transform-origin: 0 0; display: block; }
 `;
 
-loadLab().then(() => {
-  if (!IN_FRAME) boot();
-});
+if (document.querySelector("[data-dm]")) {
+  loadLab().then(() => {
+    if (!IN_FRAME) boot();
+  });
+}

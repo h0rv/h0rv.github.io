@@ -16,5 +16,19 @@ npm-debug.log*
 # macOS
 .DS_Store
 
+# Local photo review only. Move approved web copies next to the roll index to publish.
+/content/photos/*/drafts/
+
+# Keep camera originals, scans and processing leftovers out of photo commits.
+/content/photos/**/*.[Hh][Ee][Ii][CcFf]
+/content/photos/**/*.[Tt][Ii][Ff]
+/content/photos/**/*.[Tt][Ii][Ff][Ff]
+/content/photos/**/*.[Dd][Nn][Gg]
+/content/photos/**/*.[Cc][Rr][23]
+/content/photos/**/*.[Nn][Ee][Ff]
+/content/photos/**/*.[Aa][Rr][Ww]
+/content/photos/**/*.[Rr][Aa][Ff]
+/content/photos/**/*.tmp
+
 # font lab downloads (mise run fonts)
 src/dev/fonts/

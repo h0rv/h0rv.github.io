@@ -1,6 +1,7 @@
 ---
 title: "A Letter to Zuck"
 date: 2023-01-26
+description: A letter to Mark Zuckerberg about growing up with social media and why infinite feeds should come with a warning.
 ---
 
 To Zuck,

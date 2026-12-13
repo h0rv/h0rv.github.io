@@ -1,47 +1,324 @@
 ---
+import { Image } from "astro:assets";
 import { getEntry, render } from "astro:content";
-import PostRows from "../components/PostRows.astro";
-import ProjectRows from "../components/ProjectRows.astro";
+import ProjectCover from "../components/ProjectCover.astro";
 import Base from "../layouts/Base.astro";
-import { getList, getPosts } from "../lib/content";
-import { getRolls, rollMeta } from "../lib/photos";
+import { getList, getPosts, isoDate, plainTitle } from "../lib/content";
+import { coverFor, getRolls, photosFor, photoWidths, rollDate } from "../lib/photos";
+import { topTracks } from "../lib/spotify";
+import { SELECTED_PROJECTS, SITE } from "../site";
 
 const home = await getEntry("pages", "home");
 const { Content } = await render(home!);
-const posts = (await getPosts()).slice(0, 5);
-const links = await getList("links");
-const rolls = (await getRolls()).slice(0, 5);
+const [projects, posts, shelf, rolls, tracks, links] = await Promise.all([
+  getList("projects"),
+  getPosts(),
+  getList("mediashelf"),
+  getRolls(),
+  topTracks(),
+  getList("links"),
+]);
+const selected = SELECTED_PROJECTS.flatMap((name) => projects.filter((p) => p.data.name === name)).map((p) => p.data);
+const featured = selected.filter((p) => p.preview);
+const textLinks = selected.filter((p) => !featured.includes(p));
+const recent = shelf.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 6);
+const albums = rolls.flatMap((roll) => {
+  const cover = coverFor(roll);
+  if (!cover) return [];
+  const photos = photosFor(roll);
+  const highlights = roll.data.highlights.flatMap((name) => photos.filter((p) => p.name === name)).slice(0, 3);
+  return [{ roll, images: highlights.length ? highlights : [cover] }];
+});
 ---
 
-<Base>
-  <section class="section intro">
-    <div class="prose" data-dm="pad:--gutter width:--measure">
-      <Content />
-      <p class="quick mono">{links.map((l) => <a href={l.data.url}>{l.data.label}</a>)}</p>
+<Base description={home!.data.description}>
+  <header class="logo-col">
+    <div class="logo" data-dm="logo">
+      {new URL(SITE.url).hostname}
     </div>
-  </section>
-
-  <section class="section" data-dm="gap:--section-gap">
-    <h2 class="section-head"><span>Writing</span><a href="/writing">All →</a></h2>
-    <PostRows posts={posts} />
-  </section>
-
-  <section class="section">
-    <h2 class="section-head"><span>Projects</span><a href="/projects">All →</a></h2>
-    <ProjectRows />
-  </section>
-
-  {rolls.length > 0 && (
-    <section class="section">
-      <h2 class="section-head"><span>Photos</span><a href="/photos">All →</a></h2>
-      <ul class="rows">
-        {rolls.map((r) => (
-          <li class="link-row">
-            <span class="meta">{rollMeta(r)[0]}</span>
-            <a class="main" href={`/photos/${r.id}`}>{r.data.title}</a>
-          </li>
+    <div class="intro">
+      <h1>{SITE.title}</h1>
+      <p>Software engineer in Philadelphia.</p>
+      <Content />
+      <nav aria-label="Personal links">
+        {links.map(({ data }) => (
+          <a href={data.url}>{data.label}</a>
         ))}
-      </ul>
-    </section>
-  )}
+      </nav>
+    </div>
+  </header>
+  <div class="sheet">
+    <div>
+      <section class="text writing">
+        <h2>
+          <a href="/writing">Writing</a>
+        </h2>
+        <ul>
+          {posts.slice(0, 5).map(({ id, data }) => (
+            <li>
+              <a href={`/${id}`}>
+                <time datetime={isoDate(data.date)}>{isoDate(data.date)}</time>
+                <span>{plainTitle(data.title)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>
+          <a href="/projects">Software</a>
+        </h2>
+        <ul class="tiles">
+          {featured.map((p) => (
+            <li>
+              <a href={p.site ?? p.docs ?? p.repo} title={p.description}>
+                <ProjectCover name={p.name} compact />
+                {p.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="more">
+          {textLinks.map((p) => (
+            <a href={p.site ?? p.docs ?? p.repo} title={p.description}>
+              {p.name}
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+    <div>
+      {albums.length > 0 && (
+        <section>
+          <h2>
+            <a href="/photos">Photographs</a>
+          </h2>
+          {albums.map(({ roll, images }, index) => (
+            <a class="album" href={`/photos/${roll.id}`}>
+              <div class="strip">
+                {images.map((photo) => (
+                  <Image
+                    src={photo.src}
+                    loading={index === 0 ? "eager" : "lazy"}
+                    alt=""
+                    widths={photoWidths(photo)}
+                    format="webp"
+                    quality={90}
+                    sizes={images.length > 1 ? "(min-width:811px) 13vw, 30vw" : "(min-width:811px) 39vw, 90vw"}
+                  />
+                ))}
+              </div>
+              {roll.data.title}
+              <small>{rollDate(roll)}</small>
+            </a>
+          ))}
+        </section>
+      )}
+      <section class="text">
+        <h2>
+          <a href="/mediashelf">Mediashelf</a>
+        </h2>
+        <ul>
+          {recent.map(({ data }) => (
+            <li>
+              <a href={data.url}>
+                <small>{data.kind}</small>
+                <span>{data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {tracks.length > 0 && (
+        <section class="text">
+          <h2>Top tracks on Spotify · Past four weeks</h2>
+          <ul>
+            {tracks.map((track) => (
+              <li>
+                <a href={`https://open.spotify.com/track/${track.id}`}>
+                  <span>{track.name}</span>
+                  <small>{track.artists.map((a) => a.name).join(", ")}</small>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </div>
 </Base>
+<style>
+  h1,
+  h2,
+  ul,
+  .intro :global(p) {
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    font-size: clamp(1.5rem, 2.4vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+  }
+  .intro :global(p) {
+    max-width: 42ch;
+    font-size: clamp(1rem, 1.38vw, 1.32rem);
+    line-height: 1.38;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+  .intro h1 + p {
+    margin-top: 10px;
+  }
+  .intro nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 14px;
+    font-size: clamp(1rem, 1.16vw, 1.15rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+  .sheet {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: 5vw;
+    padding-bottom: clamp(48px, 6vw, 90px);
+  }
+  .sheet > div {
+    min-width: 0;
+  }
+  section + section {
+    border-top: var(--rule) solid;
+    margin-top: clamp(32px, 3.6vw, 65px);
+  }
+  h2 {
+    font-size: clamp(1.35rem, 1.85vw, 1.9rem);
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+    padding: 28px 0 22px;
+  }
+  a:hover {
+    background: none;
+    color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+  ul {
+    list-style: none;
+  }
+  time,
+  small {
+    font: 400 0.875rem/1.5 var(--body-font);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .text li + li {
+    border-top: var(--fine);
+  }
+  .text li a {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    padding: 15px 0;
+    font: clamp(1.08rem, 1.4vw, 1.5rem)/1.24 var(--body-font);
+    letter-spacing: -0.032em;
+    overflow-wrap: anywhere;
+  }
+  .text li:first-child a {
+    padding-top: 0;
+  }
+  .text li:last-child a {
+    padding-bottom: 0;
+  }
+  .text li :is(time, small) {
+    min-width: 10ch;
+  }
+  .writing li:first-child a {
+    display: block;
+    padding-bottom: 24px;
+  }
+  .writing li:first-child span {
+    display: block;
+    margin-top: 9px;
+    font:
+      italic clamp(2rem, 3.1vw, 3.5rem)/1.1 Georgia,
+      serif;
+    font-synthesis: style;
+    letter-spacing: -0.04em;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 18px;
+  }
+  .tiles a,
+  .album {
+    display: block;
+    font-size: clamp(1rem, 1.32vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+  .tiles a {
+    display: grid;
+    gap: 6px;
+  }
+  .more {
+    display: flex;
+    gap: 10px 24px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    font-size: 1.1rem;
+    letter-spacing: -0.025em;
+  }
+  .album + .album {
+    margin-top: 18px;
+  }
+  .album small {
+    display: block;
+    margin-top: 3px;
+  }
+  .strip {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .strip img {
+    flex: 1;
+    min-width: 0;
+    object-fit: cover;
+    /* Same height as one 5:3 software tile in the wider column. */
+    height: calc(((100cqw - 5vw) * 1.12 / 2.12 - 18px) * 0.3);
+  }
+  .strip img:only-child {
+    aspect-ratio: 2.2;
+    height: auto;
+  }
+  @media (max-width: 810px) {
+    .sheet {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .sheet > div + div {
+      border-top: var(--rule) solid;
+      margin-top: 32px;
+    }
+    .strip img {
+      height: calc((100cqw - 12px) * 0.3);
+    }
+    .tiles {
+      gap: 18px 12px;
+    }
+    .text li a {
+      gap: 12px;
+    }
+    .text li :is(time, small) {
+      min-width: 10ch;
+      font-size: 0.8125rem;
+    }
+    .intro h1 + p {
+      margin-top: 6px;
+    }
+  }
+</style>

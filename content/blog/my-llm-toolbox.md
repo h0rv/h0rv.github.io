@@ -1,6 +1,7 @@
 ---
 title: "My LLM Toolbox"
 date: 2024-04-06
+description: A collection of tools, libraries and resources for working with large language models.
 ---
 
 This a dump of tools, libraries, and other LLM-related things I have collected.

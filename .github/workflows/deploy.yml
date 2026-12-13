@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: "23 9 * * *" # Refresh top tracks once a day when connected.
 
 permissions:
   contents: read
@@ -16,6 +18,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.event_name != 'schedule' || vars.SPOTIFY_CLIENT_ID != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -24,6 +27,9 @@ jobs:
       - run: mise run lint
       - run: node src/dev/photos.mjs --check   # refuse to publish photos with GPS/metadata
       - run: mise run build
+        env:
+          SPOTIFY_CLIENT_ID: ${{ vars.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

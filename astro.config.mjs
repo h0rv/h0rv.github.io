@@ -7,5 +7,5 @@ export default defineConfig({
   build: { format: "preserve" },
   markdown: { shikiConfig: { theme: "github-dark-default" } },
   devToolbar: { enabled: false },
-  integrations: [designMode()],
+  integrations: process.env.DESIGN_MODE === "1" ? [designMode()] : [],
 });

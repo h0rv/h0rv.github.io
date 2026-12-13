@@ -2,6 +2,34 @@
 # `site` is a live app, `docs` is documentation, and `repo` is the source.
 # Years refer to when the projects started. Descriptions appear on hover.
 
+- name: cartty
+  year: 2026
+  category: Sites and fun projects
+  site: https://horv.co/cartty/
+  repo: https://github.com/h0rv/cartty
+  description: Play PICO-8 and TIC-80 cartridges in the terminal.
+
+- name: phase8
+  year: 2026
+  category: Sites and fun projects
+  site: https://horv.co/phase8/
+  repo: https://github.com/h0rv/phase8
+  description: Build PICO-8 cartridges with Lua, Fennel, Teal, TypeScript, and Luau.
+
+- name: d2-squared
+  year: 2026
+  category: Sites and fun projects
+  site: https://horv.co/d2-squared/
+  repo: https://github.com/h0rv/d2-squared
+  description: Edit D2 diagrams visually and update their source by moving shapes and connections.
+
+- name: xlview
+  year: 2026
+  category: Sites and fun projects
+  site: https://horv.co/xlview/
+  repo: https://github.com/h0rv/xlview
+  description: View XLSX spreadsheets in the browser.
+
 - name: bourdain-archive
   year: 2026
   category: Sites and fun projects
@@ -34,6 +62,7 @@
   year: 2026
   category: Sites and fun projects
   site: https://sprts.horv.co
+  docs: https://sprts.horv.co/docs
   repo: https://github.com/h0rv/sprts
   description: Sports scores and schedules in a plain-text interface.
 
@@ -55,6 +84,13 @@
   category: Sites and fun projects
   repo: https://github.com/h0rv/zeptograd
   description: A small automatic differentiation and neural network library in Zig.
+
+- name: cedarpy-integrations
+  year: 2026
+  category: Libraries and tools
+  docs: https://horv.co/cedarpy-integrations/
+  repo: https://github.com/h0rv/cedarpy-integrations
+  description: Write Cedar policies using Python types and enums.
 
 - name: instructor-go
   year: 2024
@@ -115,8 +151,9 @@
 - name: PyBEAM
   year: 2026
   category: Libraries and tools
+  site: https://horv.co/pybeam/
   repo: https://github.com/h0rv/pybeam
-  description: Run Python web applications inside BEAM.
+  description: Actors, messaging, and supervision for async Python.
 
 - name: buquet
   year: 2026

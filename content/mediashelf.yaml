@@ -2,6 +2,28 @@
 # kind: book | film | article | video | podcast | paper | post
 # Fields: date, kind, title, url; optional: by, note, quote
 
+- date: 2026-12-12
+  kind: video
+  title: "Rethinking AsyncIO from scratch for free-threaded Python - Giovanni Barillari"
+  by: "EuroPython Conference"
+  url: https://www.youtube.com/watch?v=3GwyadhJZBQ
+- date: 2026-12-12
+  kind: video
+  title: "Free threaded Python  past, present and future - Thomas Wouters"
+  by: "PyCon US"
+  url: https://www.youtube.com/watch?v=PZu6LyiZVbM
+
+- date: 2026-12-01
+  kind: video
+  title: '"Where is all the automation?" — Diogo Almeida, TypeSafe AI'
+  by: "AI Engineer"
+  url: https://www.youtube.com/watch?v=Cyt3LU8TyNc
+
+- date: 2026-11-30
+  kind: video
+  title: "Put State in the Right Place - Delaney Gillilan | SSW 2026"
+  by: "Software Should Work"
+  url: https://www.youtube.com/watch?v=W7Ki3aXgmZU
 - date: 2026-11-30
   kind: video
   title: "Dependency Cultures - Richard Feldman | SSW 2026"
@@ -72,6 +94,11 @@
   title: "Yes, and..."
   by: "Carson Gross"
   url: https://htmx.org/essays/yes-and/
+- date: 2026-09-22
+  kind: article
+  title: "Profile of Mark Zuckerberg"
+  by: "Jeremy Stern"
+  url: https://colossus.com/article/mark-zuckerberg-profile/
 - date: 2026-08-28
   kind: book
   title: "Kitchen Confidential"

@@ -23,7 +23,7 @@ hand -->
   - Redesigned claim-to-payment matching engine, raising the match rate 2.5x
   - Improved developer experience with a local dev setup for the whole platform, stricter linting and type checking, and up to 6x faster CI
 
-### <span>Software Engineer - Sweetspot</span> <span>July 2025 -- April 2026</span>
+### <span>Software Engineer - Sweetspot (YC S23)</span> <span>July 2025 -- April 2026</span>
 
   New York, NY (Hybrid) - Early engineering hire at a seed-stage startup
 
